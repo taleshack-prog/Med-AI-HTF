@@ -1,0 +1,28 @@
+# API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# Config / validação
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Banco
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
+# Segurança
+bcrypt==4.2.1
+PyJWT==2.10.1
+
+# Testes
+pytest==8.3.4
+httpx==0.28.1
+
+# --- Provedores de IA reais (opcionais, NÃO instalados por padrão) -------
+# Descomente conforme for ativar os providers em config.py:
+# faster-whisper==1.1.0        # asr_provider=whisper
+# transformers==4.48.0         # ner_provider=biobertpt
+# torch                        # backend do transformers
+# openai==1.59.0               # reasoning_provider=openai
+# anthropic==0.42.0            # reasoning_provider=anthropic

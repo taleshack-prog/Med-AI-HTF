@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Med-AI-HTF · Demo</title>
+<style>
+  :root {
+    --bg: #0f1720; --panel: #172029; --line: #2a3742;
+    --ink: #e8eef2; --muted: #9fb0bd; --green: #9be600; --green-d: #4a7a00;
+    --verde:#2ea043; --amarelo:#d4a017; --vermelho:#e5484d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  header {
+    padding: 20px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header span { color: var(--muted); font-size: 13px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px;
+          display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line);
+          border-radius: 12px; padding: 18px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; text-transform: uppercase;
+             letter-spacing: .04em; color: var(--muted); }
+  label { display:block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  input, textarea, button {
+    width: 100%; background: #0e151c; border: 1px solid var(--line);
+    color: var(--ink); border-radius: 8px; padding: 9px 11px; font: inherit;
+  }
+  textarea { min-height: 78px; resize: vertical; }
+  button { background: var(--green); color: #0e1500; border: none;
+           font-weight: 700; cursor: pointer; margin-top: 12px; }
+  button:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; color: var(--green);
+                 border: 1px solid var(--green-d); }
+  pre { background: #0b1117; border: 1px solid var(--line); border-radius: 8px;
+        padding: 12px; overflow: auto; font-size: 12.5px; max-height: 320px;
+        white-space: pre-wrap; word-break: break-word; }
+  .badge { display:inline-block; padding: 2px 9px; border-radius: 999px;
+           font-size: 12px; font-weight: 700; }
+  .verde{background:rgba(46,160,67,.18);color:#4ade80}
+  .amarelo{background:rgba(212,160,23,.18);color:#facc15}
+  .vermelho{background:rgba(229,72,77,.18);color:#f87171}
+  .full { grid-column: 1 / -1; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .ok { color: var(--green); }
+  .err { color: #f87171; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Med-AI-HTF</h1>
+  <span>Consultório Digital com IA · demonstração do fluxo (médico = validador final)</span>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>1 · Login</h2>
+    <label>API base</label>
+    <input id="api" value="http://localhost:8000">
+    <div class="row">
+      <div><label>E-mail</label><input id="email" value="ana@htf.example"></div>
+      <div><label>Senha</label><input id="senha" type="password" value="demo1234"></div>
+    </div>
+    <button onclick="login()">Entrar</button>
+    <p id="loginStatus" class="muted">Não autenticado.</p>
+  </div>
+
+  <div class="card">
+    <h2>2 · PCLA do paciente</h2>
+    <p class="muted">Paciente demo já carregado (João da Silva).</p>
+    <button class="ghost" onclick="carregarPcla()">Carregar PCLA</button>
+    <pre id="pcla">—</pre>
+  </div>
+
+  <div class="card full">
+    <h2>3 · Consulta (transcrição → IA)</h2>
+    <p class="muted">O cenário abaixo reproduz o pitch: o paciente nega medicação, mas o PCLA registra Losartana.</p>
+    <label>Transcrição da consulta</label>
+    <textarea id="texto">Doutora, não uso nenhuma medicação. Estou com tosse mas não tenho febre.</textarea>
+    <button onclick="processar()">Processar consulta</button>
+    <div id="minuta"></div>
+    <pre id="consulta">—</pre>
+  </div>
+
+  <div class="card">
+    <h2>4 · Prescrição + checagem</h2>
+    <p class="muted">Tente prescrever Dipirona (paciente é alérgico grave).</p>
+    <label>Medicamento</label>
+    <input id="med" value="Dipirona">
+    <label>Dosagem</label>
+    <input id="dose" value="500mg">
+    <button onclick="prescrever()">Gerar e checar</button>
+    <button class="ghost" onclick="assinar()">Assinar (hash de integridade)</button>
+    <pre id="presc">—</pre>
+  </div>
+
+  <div class="card">
+    <h2>5 · Triagem de telemedicina</h2>
+    <p class="muted">Filtro de segurança: dor torácica em hipertenso deve bloquear.</p>
+    <label>Queixa</label>
+    <input id="queixa" value="estou com dor torácica há uma hora">
+    <button onclick="triagem()">Avaliar compatibilidade</button>
+    <pre id="tele">—</pre>
+  </div>
+</div>
+
+<script>
+const PACIENTE = "22222222-2222-2222-2222-222222222222";
+let TOKEN = null, CONSULTA_ID = null, PRESCRICAO_ID = null;
+const api = () => document.getElementById('api').value.replace(/\/$/, '');
+const H = () => ({ 'Content-Type': 'application/json',
+                   ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}) });
+const show = (id, obj) => document.getElementById(id).textContent =
+    typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+
+async function login() {
+  const s = document.getElementById('loginStatus');
+  try {
+    const body = new URLSearchParams({
+      username: document.getElementById('email').value,
+      password: document.getElementById('senha').value });
+    const r = await fetch(api() + '/api/auth/login', { method: 'POST', body });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    TOKEN = (await r.json()).access_token;
+    s.innerHTML = '<span class="ok">Autenticado ✓</span>';
+  } catch (e) { s.innerHTML = '<span class="err">Falha no login: ' + e.message + '</span>'; }
+}
+
+async function carregarPcla() {
+  const r = await fetch(api() + '/api/pacientes/' + PACIENTE + '/pcla', { headers: H() });
+  show('pcla', await r.json());
+}
+
+async function processar() {
+  const r = await fetch(api() + '/api/consultas', {
+    method: 'POST', headers: H(),
+    body: JSON.stringify({ paciente_id: PACIENTE, texto: document.getElementById('texto').value }) });
+  const b = await r.json();
+  CONSULTA_ID = b.consulta_id;
+  const m = b.minuta || {};
+  const cls = m.semaforo || 'amarelo';
+  document.getElementById('minuta').innerHTML =
+    `<p style="margin:12px 0 4px"><span class="badge ${cls}">semáforo: ${cls}</span> ` +
+    `<span class="muted">confiança ${m.confianca}</span></p>` +
+    (b.discrepancias?.length
+      ? `<p class="err">⚠ ${b.discrepancias.length} discrepância(s) detectada(s)</p>` : '');
+  show('consulta', b);
+}
+
+async function prescrever() {
+  if (!CONSULTA_ID) return show('presc', 'Processe uma consulta antes (passo 3).');
+  const r = await fetch(api() + '/api/prescricoes', {
+    method: 'POST', headers: H(),
+    body: JSON.stringify({ consulta_id: CONSULTA_ID, paciente_id: PACIENTE,
+      itens: [{ medicamento: document.getElementById('med').value,
+                dosagem: document.getElementById('dose').value }] }) });
+  const b = await r.json();
+  PRESCRICAO_ID = b.prescricao_id;
+  show('presc', b);
+}
+
+async function assinar() {
+  if (!PRESCRICAO_ID) return show('presc', 'Gere uma prescrição antes.');
+  const r = await fetch(api() + '/api/prescricoes/' + PRESCRICAO_ID + '/assinar',
+    { method: 'POST', headers: H() });
+  show('presc', await r.json());
+}
+
+async function triagem() {
+  if (!CONSULTA_ID) return show('tele', 'Processe uma consulta antes (passo 3).');
+  const r = await fetch(api() + '/api/telemedicina/triagem', {
+    method: 'POST', headers: H(),
+    body: JSON.stringify({ paciente_id: PACIENTE, consulta_id: CONSULTA_ID,
+      queixa: document.getElementById('queixa').value }) });
+  show('tele', await r.json());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: medai
+      POSTGRES_PASSWORD: medai
+      POSTGRES_DB: medai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Os scripts em /docker-entrypoint-initdb.d rodam em ordem alfabética
+      # APENAS na primeira inicialização (volume vazio).
+      - ./db/00_extensions.sql:/docker-entrypoint-initdb.d/00_extensions.sql:ro
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medai -d medai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql+psycopg://medai:medai@db:5432/medai?client_encoding=utf8"
+      JWT_SECRET: "troque-esta-chave-em-producao"
+      ENVIRONMENT: "development"
+      ASR_PROVIDER: "mock"
+      NER_PROVIDER: "mock"
+      REASONING_PROVIDER: "mock"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./scripts:/app/scripts:ro
+    # Define a senha do médico demo e sobe a API.
+    command: >
+      sh -c "python scripts/bootstrap.py || true &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  # Frontend estático de demonstração (Nginx servindo index.html)
+  frontend:
+    image: nginx:alpine
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+volumes:
+  pgdata:

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: medai
+          POSTGRES_PASSWORD: medai
+          POSTGRES_DB: medai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U medai -d medai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+psycopg://medai:medai@localhost:5432/medai?client_encoding=utf8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Aplicar schema e seed
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          export PGPASSWORD=medai
+          for f in db/00_extensions.sql db/01_schema.sql db/02_seed.sql; do
+            psql -h localhost -U medai -d medai -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - name: Bootstrap (senha demo)
+        run: python scripts/bootstrap.py
+
+      - name: Testes unitários (pipeline)
+        working-directory: backend
+        run: pytest -q
+
+      - name: Smoke test da API (end-to-end)
+        working-directory: backend
+        run: python -m tests.smoke
