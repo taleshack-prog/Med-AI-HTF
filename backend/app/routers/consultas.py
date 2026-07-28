@@ -149,8 +149,21 @@ def obter_consulta(
         text("SELECT * FROM consultas WHERE id=:c"), {"c": consulta_id}
     ).mappings().first()
     if not row:
-        raise HTTPException(404, "Consulta não encontrada")
-    return dict(row)
+        raise HTTPException(404, "Consulta nao encontrada")
+    sintomas = db.execute(
+        text("SELECT termo, presente FROM sintomas_extraidos WHERE consulta_id=:c"),
+        {"c": consulta_id},
+    ).mappings().all()
+    cot = db.execute(
+        text("SELECT modelo, etapas FROM logs_raciocinio_ia "
+             "WHERE consulta_id=:c ORDER BY created_at DESC LIMIT 1"),
+        {"c": consulta_id},
+    ).mappings().first()
+    return {
+        **dict(row),
+        "sintomas": [dict(s) for s in sintomas],
+        "raciocinio": dict(cot) if cot else None,
+    }
 
 
 @router.post("/{consulta_id}/validar")

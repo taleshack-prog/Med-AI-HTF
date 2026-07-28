@@ -2,8 +2,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import migrations
 from .config import get_settings
-from .routers import auth, consultas, pacientes, prescricoes, telemedicina
+from .routers import (
+    auth,
+    consultas,
+    documentos,
+    pacientes,
+    prescricoes,
+    telemedicina,
+)
 
 settings = get_settings()
 
@@ -29,6 +37,16 @@ app.include_router(pacientes.router)
 app.include_router(consultas.router)
 app.include_router(prescricoes.router)
 app.include_router(telemedicina.router)
+app.include_router(documentos.router)
+
+
+@app.on_event("startup")
+def _startup() -> None:
+    # Evolui o schema de bancos já existentes (idempotente).
+    try:
+        migrations.aplicar()
+    except Exception as exc:  # não derruba a API por falha de migração
+        print(f"[migrations] aviso: {exc}")
 
 
 @app.get("/health", tags=["infra"])

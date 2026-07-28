@@ -88,6 +88,52 @@ def main() -> None:
     _assert(r.status_code == 200 and r.json()["compativel_remoto"] is False,
             "telemedicina bloqueia dor toracica em hipertenso")
 
+    # --- Fichario / app medico completo ---------------------------------
+    r = c.get("/api/pacientes", headers=h)
+    _assert(r.status_code == 200 and any(p["id"] == PACIENTE_DEMO for p in r.json()),
+            "lista pacientes")
+
+    r = c.get("/api/pacientes?q=joao", headers=h)
+    _assert(r.status_code == 200 and len(r.json()) >= 1, "busca por nome (sem acento)")
+
+    r = c.get(f"/api/pacientes/{PACIENTE_DEMO}", headers=h)
+    _assert(r.status_code == 200 and "contagens" in r.json(),
+            "ficha do paciente com contagens")
+
+    r = c.post(f"/api/pacientes/{PACIENTE_DEMO}/medicacoes", headers=h,
+               json={"medicamento": "Atorvastatina", "dosagem": "20mg 1x/dia"})
+    _assert(r.status_code == 200, "adiciona medicacao continua")
+
+    r = c.post(f"/api/pacientes/{PACIENTE_DEMO}/exames", headers=h,
+               json={"descricao": "Hemograma completo", "realizado_em": "2026-07-01",
+                     "laudo": "Sem alteracoes relevantes."})
+    _assert(r.status_code == 200, "cadastra exame")
+
+    r = c.get(f"/api/pacientes/{PACIENTE_DEMO}/exames", headers=h)
+    _assert(r.status_code == 200 and len(r.json()) >= 1, "lista exames")
+
+    # upload de documento (multipart)
+    r = c.post(f"/api/pacientes/{PACIENTE_DEMO}/documentos", headers=h,
+               files={"arquivo": ("laudo.txt", b"conteudo do laudo", "text/plain")},
+               data={"categoria": "laudo"})
+    _assert(r.status_code == 200 and r.json()["tamanho_bytes"] > 0, "upload de documento")
+    doc_id = r.json()["id"]
+
+    r = c.get(f"/api/pacientes/{PACIENTE_DEMO}/documentos", headers=h)
+    _assert(r.status_code == 200 and any(d["id"] == doc_id for d in r.json()),
+            "lista documentos")
+
+    r = c.get(f"/api/documentos/{doc_id}/download", headers=h)
+    _assert(r.status_code == 200 and r.content == b"conteudo do laudo",
+            "download do documento")
+
+    r = c.get(f"/api/pacientes/{PACIENTE_DEMO}/consultas", headers=h)
+    _assert(r.status_code == 200 and len(r.json()) >= 1, "historico de consultas")
+
+    r = c.get(f"/api/consultas/{consulta_id}", headers=h)
+    _assert(r.status_code == 200 and "sintomas" in r.json(),
+            "detalhe da consulta com sintomas e transcricao")
+
     print("\nSMOKE TEST OK — fluxo completo validado.")
 
 

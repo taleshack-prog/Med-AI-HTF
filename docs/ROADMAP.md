@@ -23,6 +23,8 @@ que falta para produção.
 - [x] Checagem farmacológica (alergia/duplicidade/interação/contraindicação)
 - [x] Reconciliação automática de medicações (trigger na validação)
 - [x] Hash de integridade da prescrição
+- [x] Fichário do paciente: alergias, comorbidades, medicações, exames
+- [x] Upload/download de documentos (exames, laudos, PDFs) e histórico arquivado
 - [ ] Base de interações definitiva (DrugBank licenciado **ou** ANVISA/RENAME)
 - [ ] RAG populado com diretrizes reais (Ministério da Saúde, sociedades) e
       pipeline de embeddings

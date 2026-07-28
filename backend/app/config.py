@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     # Modelo declarado na trilha de auditoria (rastreabilidade médico-legal)
     modelo_versao: str = "medai-mock-0.1"
 
+    # Diretório de armazenamento de arquivos enviados (exames, laudos, PDFs).
+    # Em produção, troque por um bucket (S3/GCS) atrás da mesma interface.
+    uploads_dir: str = "/app/uploads"
+    upload_max_bytes: int = 20 * 1024 * 1024  # 20 MB por arquivo
+
 
 @lru_cache
 def get_settings() -> Settings:

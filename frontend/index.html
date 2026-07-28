@@ -3,185 +3,529 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Med-AI-HTF · Demo</title>
+<title>Med-AI-HTF · Consultório Digital</title>
 <style>
-  :root {
-    --bg: #0f1720; --panel: #172029; --line: #2a3742;
-    --ink: #e8eef2; --muted: #9fb0bd; --green: #9be600; --green-d: #4a7a00;
+  :root{
+    --bg:#0f1720; --bg2:#0b1117; --panel:#172029; --panel2:#1c2731;
+    --line:#2a3742; --ink:#e8eef2; --muted:#9fb0bd; --muted2:#6f8393;
+    --green:#9be600; --green-d:#4a7a00; --blue:#3ba7ff;
     --verde:#2ea043; --amarelo:#d4a017; --vermelho:#e5484d;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  }
-  header {
-    padding: 20px 24px; border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; gap: 12px;
-  }
-  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
-  header span { color: var(--muted); font-size: 13px; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px;
-          display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--line);
-          border-radius: 12px; padding: 18px; }
-  .card h2 { font-size: 14px; margin: 0 0 12px; text-transform: uppercase;
-             letter-spacing: .04em; color: var(--muted); }
-  label { display:block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
-  input, textarea, button {
-    width: 100%; background: #0e151c; border: 1px solid var(--line);
-    color: var(--ink); border-radius: 8px; padding: 9px 11px; font: inherit;
-  }
-  textarea { min-height: 78px; resize: vertical; }
-  button { background: var(--green); color: #0e1500; border: none;
-           font-weight: 700; cursor: pointer; margin-top: 12px; }
-  button:hover { filter: brightness(1.08); }
-  button.ghost { background: transparent; color: var(--green);
-                 border: 1px solid var(--green-d); }
-  pre { background: #0b1117; border: 1px solid var(--line); border-radius: 8px;
-        padding: 12px; overflow: auto; font-size: 12.5px; max-height: 320px;
-        white-space: pre-wrap; word-break: break-word; }
-  .badge { display:inline-block; padding: 2px 9px; border-radius: 999px;
-           font-size: 12px; font-weight: 700; }
-  .verde{background:rgba(46,160,67,.18);color:#4ade80}
-  .amarelo{background:rgba(212,160,23,.18);color:#facc15}
-  .vermelho{background:rgba(229,72,77,.18);color:#f87171}
-  .full { grid-column: 1 / -1; }
-  .muted { color: var(--muted); font-size: 13px; }
-  .ok { color: var(--green); }
-  .err { color: #f87171; }
-  .row { display:flex; gap:10px; }
-  .row > * { flex: 1; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  a{color:var(--green);text-decoration:none}
+  button{cursor:pointer;font:inherit}
+  .hidden{display:none!important}
+
+  /* Topbar */
+  .topbar{display:flex;align-items:center;gap:14px;padding:12px 22px;
+    border-bottom:1px solid var(--line);background:var(--bg2);position:sticky;top:0;z-index:10}
+  .brand{font-weight:700;letter-spacing:.02em}
+  .brand b{color:var(--green)}
+  .topbar .sub{color:var(--muted2);font-size:13px}
+  .topbar .spacer{flex:1}
+  .topbar .who{color:var(--muted);font-size:13px}
+  .btn{background:var(--green);color:#0e1500;border:none;border-radius:8px;
+    padding:9px 14px;font-weight:700}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green-d)}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  .btn.danger{background:transparent;color:#f87171;border:1px solid #7f1d1d}
+  .btn.blue{background:var(--blue);color:#001120}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:18px;margin-bottom:16px}
+  .card h2{font-size:14px;margin:0 0 12px;text-transform:uppercase;
+    letter-spacing:.04em;color:var(--muted)}
+  h1.page{font-size:22px;margin:0 0 4px}
+  .crumbs{color:var(--muted2);font-size:13px;margin-bottom:16px}
+  .crumbs a{color:var(--muted)}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);
+    color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit}
+  textarea{min-height:120px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:140px}
+  .muted{color:var(--muted);font-size:13px}
+  .err{color:#f87171}.ok{color:var(--green)}
+  pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;
+    overflow:auto;font-size:12.5px;max-height:280px;white-space:pre-wrap;word-break:break-word}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px}
+  th{color:var(--muted2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  tr.click{cursor:pointer}
+  tr.click:hover{background:var(--panel2)}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .b-verde{background:rgba(46,160,67,.18);color:#4ade80}
+  .b-amarelo{background:rgba(212,160,23,.18);color:#facc15}
+  .b-vermelho{background:rgba(229,72,77,.18);color:#f87171}
+  .b-neutro{background:#243039;color:var(--muted)}
+  .chip{display:inline-block;padding:3px 10px;border-radius:8px;margin:3px 4px 0 0;font-size:13px;border:1px solid var(--line)}
+  .chip.on{border-color:var(--green-d);color:#c6f24a}
+  .chip.off{border-color:#7f1d1d;color:#f87171;text-decoration:line-through}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+  .tab{padding:9px 14px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;font-size:14px}
+  .tab.active{color:var(--ink);border-bottom-color:var(--green)}
+
+  .alertbar{background:rgba(229,72,77,.12);border:1px solid #7f1d1d;border-radius:10px;
+    padding:12px 14px;margin-bottom:16px;color:#fca5a5;font-size:14px}
+  .alertbar b{color:#fecaca}
+  .banner-warn{background:rgba(212,160,23,.12);border:1px solid #7a5c12;border-radius:10px;
+    padding:12px 14px;color:#fde68a;font-size:14px;margin-top:10px}
+  .banner-ok{background:rgba(46,160,67,.12);border:1px solid #14532d;border-radius:10px;
+    padding:12px 14px;color:#86efac;font-size:14px;margin-top:10px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.grid2{grid-template-columns:1fr}}
+  .list-empty{color:var(--muted2);font-style:italic;padding:10px 0}
+  .pill-count{background:#243039;color:var(--muted);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Med-AI-HTF</h1>
-  <span>Consultório Digital com IA · demonstração do fluxo (médico = validador final)</span>
-</header>
 
-<div class="wrap">
-  <div class="card">
-    <h2>1 · Login</h2>
-    <label>API base</label>
-    <input id="api" value="http://localhost:8000">
-    <div class="row">
-      <div><label>E-mail</label><input id="email" value="ana@htf.example"></div>
-      <div><label>Senha</label><input id="senha" type="password" value="demo1234"></div>
-    </div>
-    <button onclick="login()">Entrar</button>
-    <p id="loginStatus" class="muted">Não autenticado.</p>
-  </div>
-
-  <div class="card">
-    <h2>2 · PCLA do paciente</h2>
-    <p class="muted">Paciente demo já carregado (João da Silva).</p>
-    <button class="ghost" onclick="carregarPcla()">Carregar PCLA</button>
-    <pre id="pcla">—</pre>
-  </div>
-
-  <div class="card full">
-    <h2>3 · Consulta (transcrição → IA)</h2>
-    <p class="muted">O cenário abaixo reproduz o pitch: o paciente nega medicação, mas o PCLA registra Losartana.</p>
-    <label>Transcrição da consulta</label>
-    <textarea id="texto">Doutora, não uso nenhuma medicação. Estou com tosse mas não tenho febre.</textarea>
-    <button onclick="processar()">Processar consulta</button>
-    <div id="minuta"></div>
-    <pre id="consulta">—</pre>
-  </div>
-
-  <div class="card">
-    <h2>4 · Prescrição + checagem</h2>
-    <p class="muted">Tente prescrever Dipirona (paciente é alérgico grave).</p>
-    <label>Medicamento</label>
-    <input id="med" value="Dipirona">
-    <label>Dosagem</label>
-    <input id="dose" value="500mg">
-    <button onclick="prescrever()">Gerar e checar</button>
-    <button class="ghost" onclick="assinar()">Assinar (hash de integridade)</button>
-    <pre id="presc">—</pre>
-  </div>
-
-  <div class="card">
-    <h2>5 · Triagem de telemedicina</h2>
-    <p class="muted">Filtro de segurança: dor torácica em hipertenso deve bloquear.</p>
-    <label>Queixa</label>
-    <input id="queixa" value="estou com dor torácica há uma hora">
-    <button onclick="triagem()">Avaliar compatibilidade</button>
-    <pre id="tele">—</pre>
-  </div>
+<div class="topbar">
+  <div class="brand">Hack Tech <b>Farm</b></div>
+  <div class="sub">Consultório Digital com IA</div>
+  <div class="spacer"></div>
+  <div id="who" class="who"></div>
+  <button id="logoutBtn" class="btn ghost sm hidden" onclick="logout()">Sair</button>
 </div>
 
+<div id="app" class="wrap"></div>
+
 <script>
-const PACIENTE = "22222222-2222-2222-2222-222222222222";
-let TOKEN = null, CONSULTA_ID = null, PRESCRICAO_ID = null;
-const api = () => document.getElementById('api').value.replace(/\/$/, '');
-const H = () => ({ 'Content-Type': 'application/json',
-                   ...(TOKEN ? { 'Authorization': 'Bearer ' + TOKEN } : {}) });
-const show = (id, obj) => document.getElementById(id).textContent =
-    typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+// ===================== infra =====================
+const API_KEY='medai_api', TOK_KEY='medai_token';
+const apiBase = () => localStorage.getItem(API_KEY) || 'http://localhost:8000';
+const token   = () => localStorage.getItem(TOK_KEY);
+const el = (id)=>document.getElementById(id);
+const esc = (s)=> (s==null?'':String(s)).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtDate = (s)=> s? new Date(s).toLocaleDateString('pt-BR') : '—';
+const fmtDateTime = (s)=> s? new Date(s).toLocaleString('pt-BR') : '—';
+const idade = (dn)=>{ if(!dn) return '—'; const d=new Date(dn); let a=new Date().getFullYear()-d.getFullYear();
+  const m=new Date().getMonth()-d.getMonth(); if(m<0||(m===0&&new Date().getDate()<d.getDate()))a--; return a+' anos';};
 
-async function login() {
-  const s = document.getElementById('loginStatus');
-  try {
-    const body = new URLSearchParams({
-      username: document.getElementById('email').value,
-      password: document.getElementById('senha').value });
-    const r = await fetch(api() + '/api/auth/login', { method: 'POST', body });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    TOKEN = (await r.json()).access_token;
-    s.innerHTML = '<span class="ok">Autenticado ✓</span>';
-  } catch (e) { s.innerHTML = '<span class="err">Falha no login: ' + e.message + '</span>'; }
+async function api(path, opts={}){
+  const headers = Object.assign({}, opts.headers||{});
+  if(!(opts.body instanceof FormData)) headers['Content-Type']='application/json';
+  if(token()) headers['Authorization']='Bearer '+token();
+  const r = await fetch(apiBase()+path, Object.assign({}, opts, {headers}));
+  if(r.status===401){ logout(); throw new Error('Sessão expirada. Entre novamente.'); }
+  if(!r.ok){ let msg='HTTP '+r.status; try{const j=await r.json(); if(j.detail) msg=typeof j.detail==='string'?j.detail:JSON.stringify(j.detail);}catch(e){} throw new Error(msg); }
+  const ct=r.headers.get('content-type')||'';
+  return ct.includes('application/json') ? r.json() : r;
 }
 
-async function carregarPcla() {
-  const r = await fetch(api() + '/api/pacientes/' + PACIENTE + '/pcla', { headers: H() });
-  show('pcla', await r.json());
+function logout(){ localStorage.removeItem(TOK_KEY); el('who').textContent='';
+  el('logoutBtn').classList.add('hidden'); location.hash='#/login'; }
+
+function badge(sem){ const map={verde:'b-verde',amarelo:'b-amarelo',vermelho:'b-vermelho'};
+  return `<span class="badge ${map[sem]||'b-neutro'}">${esc(sem||'—')}</span>`; }
+
+// ===================== router =====================
+const routes=[];
+function route(re, handler){ routes.push({re, handler}); }
+async function render(){
+  const hash=location.hash||'#/login';
+  if(!token() && hash!=='#/login'){ location.hash='#/login'; return; }
+  el('logoutBtn').classList.toggle('hidden', !token());
+  const path=hash.slice(1);
+  for(const r of routes){ const m=path.match(r.re); if(m){ try{ await r.handler(...m.slice(1)); }catch(e){ el('app').innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p></div>`; } return; } }
+  el('app').innerHTML='<div class="card">Página não encontrada.</div>';
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('load', render);
+
+// ===================== LOGIN =====================
+route(/^\/login$/, ()=>{
+  el('who').textContent='';
+  el('app').innerHTML=`
+   <div class="card" style="max-width:440px;margin:6vh auto">
+     <h1 class="page">Entrar</h1>
+     <p class="muted">Acesse com suas credenciais de médico.</p>
+     <label>API base</label><input id="fApi" value="${esc(apiBase())}">
+     <label>E-mail</label><input id="fEmail" value="ana@htf.example">
+     <label>Senha</label><input id="fSenha" type="password" value="demo1234">
+     <button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">Entrar</button>
+     <p id="loginMsg" class="muted" style="margin-top:10px">Demo: ana@htf.example / demo1234</p>
+   </div>`;
+});
+async function doLogin(){
+  const msg=el('loginMsg');
+  localStorage.setItem(API_KEY, el('fApi').value.replace(/\/$/,''));
+  try{
+    const body=new URLSearchParams({username:el('fEmail').value,password:el('fSenha').value});
+    const r=await fetch(apiBase()+'/api/auth/login',{method:'POST',body});
+    if(!r.ok) throw new Error('E-mail ou senha inválidos');
+    localStorage.setItem(TOK_KEY,(await r.json()).access_token);
+    el('who').textContent=el('fEmail').value;
+    location.hash='#/pacientes';
+  }catch(e){ msg.innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
 }
 
-async function processar() {
-  const r = await fetch(api() + '/api/consultas', {
-    method: 'POST', headers: H(),
-    body: JSON.stringify({ paciente_id: PACIENTE, texto: document.getElementById('texto').value }) });
-  const b = await r.json();
-  CONSULTA_ID = b.consulta_id;
-  const m = b.minuta || {};
-  const cls = m.semaforo || 'amarelo';
-  document.getElementById('minuta').innerHTML =
-    `<p style="margin:12px 0 4px"><span class="badge ${cls}">semáforo: ${cls}</span> ` +
-    `<span class="muted">confiança ${m.confianca}</span></p>` +
-    (b.discrepancias?.length
-      ? `<p class="err">⚠ ${b.discrepancias.length} discrepância(s) detectada(s)</p>` : '');
-  show('consulta', b);
+// ===================== PACIENTES =====================
+route(/^\/pacientes$/, async ()=>{
+  el('app').innerHTML=`
+    <h1 class="page">Pacientes</h1>
+    <div class="crumbs">Início / Pacientes</div>
+    <div class="card">
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:3"><label>Buscar por nome ou CPF</label>
+          <input id="pq" placeholder="digite e tecle Enter" onkeydown="if(event.key==='Enter')buscarPacientes()"></div>
+        <div style="flex:0 0 auto"><button class="btn ghost" onclick="buscarPacientes()">Buscar</button></div>
+        <div style="flex:0 0 auto"><button class="btn" onclick="toggleNovoPaciente()">+ Novo paciente</button></div>
+      </div>
+      <div id="novoPaciente" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="row">
+          <div style="flex:2"><label>Nome</label><input id="npNome"></div>
+          <div><label>CPF</label><input id="npCpf"></div>
+          <div><label>Nascimento</label><input id="npDn" type="date"></div>
+          <div style="flex:0 0 90px"><label>Sexo</label>
+            <select id="npSexo"><option value="">—</option><option>M</option><option>F</option></select></div>
+        </div>
+        <button class="btn sm" style="margin-top:10px" onclick="criarPaciente()">Salvar paciente</button>
+        <span id="npMsg" class="muted"></span>
+      </div>
+    </div>
+    <div class="card"><div id="pList">Carregando…</div></div>`;
+  buscarPacientes();
+});
+function toggleNovoPaciente(){ el('novoPaciente').classList.toggle('hidden'); }
+async function criarPaciente(){
+  try{
+    const r=await api('/api/pacientes',{method:'POST',body:JSON.stringify({
+      nome:el('npNome').value, cpf:el('npCpf').value||null,
+      data_nascimento:el('npDn').value||null, sexo:el('npSexo').value||null})});
+    location.hash='#/paciente/'+r.id;
+  }catch(e){ el('npMsg').innerHTML=' <span class="err">'+esc(e.message)+'</span>'; }
+}
+async function buscarPacientes(){
+  const q=el('pq')?el('pq').value.trim():'';
+  const list=await api('/api/pacientes'+(q?('?q='+encodeURIComponent(q)):''));
+  if(!list.length){ el('pList').innerHTML='<p class="list-empty">Nenhum paciente encontrado.</p>'; return; }
+  el('pList').innerHTML=`<table><thead><tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th></th></tr></thead>
+    <tbody>${list.map(p=>`<tr class="click" onclick="location.hash='#/paciente/${p.id}'">
+      <td>${esc(p.nome)}</td><td>${esc(p.cpf||'—')}</td><td>${fmtDate(p.data_nascimento)}</td>
+      <td style="text-align:right"><span class="muted">abrir ›</span></td></tr>`).join('')}</tbody></table>`;
 }
 
-async function prescrever() {
-  if (!CONSULTA_ID) return show('presc', 'Processe uma consulta antes (passo 3).');
-  const r = await fetch(api() + '/api/prescricoes', {
-    method: 'POST', headers: H(),
-    body: JSON.stringify({ consulta_id: CONSULTA_ID, paciente_id: PACIENTE,
-      itens: [{ medicamento: document.getElementById('med').value,
-                dosagem: document.getElementById('dose').value }] }) });
-  const b = await r.json();
-  PRESCRICAO_ID = b.prescricao_id;
-  show('presc', b);
+// ===================== FICHÁRIO DO PACIENTE =====================
+route(/^\/paciente\/([\w-]+)(?:\/(\w+))?$/, async (pid, aba)=>{
+  aba = aba||'geral';
+  const [p, pcla] = await Promise.all([ api('/api/pacientes/'+pid), api('/api/pacientes/'+pid+'/pcla') ]);
+  const alertasGraves = (pcla.alergias||[]).filter(a=>['grave','anafilatica'].includes(a.gravidade));
+  const alertaHtml = (alertasGraves.length || (pcla.alertas_permanentes||[]).length) ? `
+    <div class="alertbar"><b>⚠ Alertas do paciente:</b>
+      ${alertasGraves.map(a=>`Alergia ${esc(a.gravidade)} a ${esc(a.substancia)}.`).join(' ')}
+      ${(pcla.alertas_permanentes||[]).map(a=>esc(a.titulo)+'.').join(' ')}
+    </div>`:'';
+  const c=p.contagens||{};
+  const tab=(id,label,n)=>`<div class="tab ${aba===id?'active':''}" onclick="location.hash='#/paciente/${pid}/${id}'">${label}${n!=null?`<span class="pill-count">${n}</span>`:''}</div>`;
+
+  el('app').innerHTML=`
+    <h1 class="page">${esc(p.nome)}</h1>
+    <div class="crumbs"><a href="#/pacientes">Pacientes</a> / ${esc(p.nome)}</div>
+    ${alertaHtml}
+    <div class="card">
+      <div class="row" style="align-items:center">
+        <div><label>Idade</label>${idade(p.data_nascimento)}</div>
+        <div><label>Sexo</label>${esc(p.sexo||'—')}</div>
+        <div><label>CPF</label>${esc(p.cpf||'—')}</div>
+        <div style="flex:0 0 auto;align-self:flex-end">
+          <button class="btn" onclick="location.hash='#/consulta/nova/${pid}'">▶ Nova consulta</button></div>
+      </div>
+    </div>
+    <div class="tabs">
+      ${tab('geral','Visão geral')}
+      ${tab('medicacoes','Medicações',c.medicacoes)}
+      ${tab('exames','Exames',c.exames)}
+      ${tab('documentos','Documentos',c.documentos)}
+      ${tab('consultas','Consultas',c.consultas)}
+    </div>
+    <div id="tabBody">Carregando…</div>`;
+
+  if(aba==='geral') tabGeral(pid, pcla);
+  else if(aba==='medicacoes') tabMedicacoes(pid, pcla);
+  else if(aba==='exames') tabExames(pid);
+  else if(aba==='documentos') tabDocumentos(pid);
+  else if(aba==='consultas') tabConsultas(pid);
+});
+
+function tabGeral(pid, pcla){
+  const lst=(arr,fn)=> arr&&arr.length? arr.map(fn).join('') : '<p class="list-empty">Nada registrado.</p>';
+  el('tabBody').innerHTML=`
+   <div class="grid2">
+     <div class="card"><h2>Alergias</h2>
+       <div>${lst(pcla.alergias, a=>`<div>• ${esc(a.substancia)} ${badge(a.gravidade==='grave'||a.gravidade==='anafilatica'?'vermelho':'amarelo')} <span class="muted">(${esc(a.gravidade)})</span></div>`)}</div>
+       <div class="row" style="margin-top:12px">
+         <div style="flex:2"><input id="agSub" placeholder="substância"></div>
+         <div><select id="agGrav"><option>leve</option><option selected>moderada</option><option>grave</option><option>anafilatica</option></select></div>
+       </div>
+       <button class="btn sm" style="margin-top:8px" onclick="addAlergia('${pid}')">+ Alergia</button>
+     </div>
+     <div class="card"><h2>Comorbidades</h2>
+       <div>${lst(pcla.comorbidades, c=>`<div>• ${esc(c.descricao)} ${c.cid?`<span class="muted">(${esc(c.cid)})</span>`:''}</div>`)}</div>
+       <div class="row" style="margin-top:12px">
+         <div style="flex:2"><input id="cmDesc" placeholder="descrição"></div>
+         <div style="flex:0 0 120px"><input id="cmCid" placeholder="CID (opc.)"></div>
+       </div>
+       <button class="btn sm" style="margin-top:8px" onclick="addComorbidade('${pid}')">+ Comorbidade</button>
+     </div>
+     <div class="card"><h2>Alertas permanentes</h2>
+       <div>${lst(pcla.alertas_permanentes, a=>`<div>• <b>${esc(a.titulo)}</b> ${a.detalhe?`<span class="muted">— ${esc(a.detalhe)}</span>`:''}</div>`)}</div>
+       <div class="row" style="margin-top:12px">
+         <div style="flex:2"><input id="alTit" placeholder="título (ex.: aneurisma)"></div>
+         <div style="flex:2"><input id="alDet" placeholder="detalhe (opc.)"></div>
+       </div>
+       <button class="btn sm" style="margin-top:8px" onclick="addAlerta('${pid}')">+ Alerta</button>
+     </div>
+     <div class="card"><h2>Medicações ativas</h2>
+       <div>${lst(pcla.medicacoes_ativas, m=>`<div>• ${esc(m.medicamento)} <span class="muted">${esc(m.dosagem||'')}</span></div>`)}</div>
+       <p class="muted" style="margin-top:10px">Gerencie na aba <a href="#/paciente/${pid}/medicacoes">Medicações</a>.</p>
+     </div>
+   </div>`;
+}
+async function addAlergia(pid){ await api('/api/pacientes/'+pid+'/alergias',{method:'POST',body:JSON.stringify({substancia:el('agSub').value,gravidade:el('agGrav').value})}); location.hash='#/paciente/'+pid+'/geral'; render(); }
+async function addComorbidade(pid){ await api('/api/pacientes/'+pid+'/comorbidades',{method:'POST',body:JSON.stringify({descricao:el('cmDesc').value,cid:el('cmCid').value||null})}); render(); }
+async function addAlerta(pid){ await api('/api/pacientes/'+pid+'/alertas',{method:'POST',body:JSON.stringify({titulo:el('alTit').value,detalhe:el('alDet').value||null})}); render(); }
+
+async function tabMedicacoes(pid, pcla){
+  const meds=pcla.medicacoes_ativas||[];
+  el('tabBody').innerHTML=`
+   <div class="card">
+     <h2>Medicações contínuas ativas</h2>
+     ${meds.length?`<table><thead><tr><th>Medicamento</th><th>Dosagem</th></tr></thead>
+       <tbody>${meds.map(m=>`<tr><td>${esc(m.medicamento)}</td><td>${esc(m.dosagem||'—')}</td></tr>`).join('')}</tbody></table>`
+       :'<p class="list-empty">Nenhuma medicação ativa.</p>'}
+     <div class="row" style="margin-top:14px">
+       <div style="flex:2"><label>Medicamento</label><input id="mdNome"></div>
+       <div><label>Dosagem</label><input id="mdDose" placeholder="ex.: 50mg 1x/dia"></div>
+       <div><label>Início</label><input id="mdIni" type="date"></div>
+     </div>
+     <button class="btn sm" style="margin-top:10px" onclick="addMed('${pid}')">+ Medicação</button>
+   </div>`;
+}
+async function addMed(pid){ await api('/api/pacientes/'+pid+'/medicacoes',{method:'POST',body:JSON.stringify({medicamento:el('mdNome').value,dosagem:el('mdDose').value||null,data_inicio:el('mdIni').value||null})}); render(); }
+
+async function tabExames(pid){
+  const ex=await api('/api/pacientes/'+pid+'/exames');
+  el('tabBody').innerHTML=`
+   <div class="card">
+     <h2>Exames e laudos</h2>
+     ${ex.length?`<table><thead><tr><th>Descrição</th><th>Realizado</th><th>Laudo</th><th></th></tr></thead>
+       <tbody>${ex.map(e=>`<tr><td>${esc(e.descricao)} ${e.achado_critico?badge('vermelho'):''}</td>
+         <td>${fmtDate(e.realizado_em||e.solicitado_em)}</td>
+         <td class="muted">${esc((e.laudo||'').slice(0,60))}${(e.laudo||'').length>60?'…':''}</td></tr>`).join('')}</tbody></table>`
+       :'<p class="list-empty">Nenhum exame registrado.</p>'}
+     <div class="row" style="margin-top:14px">
+       <div style="flex:2"><label>Descrição</label><input id="exDesc" placeholder="ex.: Hemograma completo"></div>
+       <div><label>Solicitado</label><input id="exSol" type="date"></div>
+       <div><label>Realizado</label><input id="exRea" type="date"></div>
+     </div>
+     <label>Laudo / resultado</label><textarea id="exLaudo" style="min-height:70px"></textarea>
+     <label style="margin-top:6px"><input type="checkbox" id="exCrit" style="width:auto"> Achado crítico</label>
+     <button class="btn sm" style="margin-top:10px" onclick="addExame('${pid}')">+ Exame</button>
+   </div>`;
+}
+async function addExame(pid){ await api('/api/pacientes/'+pid+'/exames',{method:'POST',body:JSON.stringify({
+  descricao:el('exDesc').value, solicitado_em:el('exSol').value||null, realizado_em:el('exRea').value||null,
+  laudo:el('exLaudo').value||null, achado_critico:el('exCrit').checked})}); render(); }
+
+async function tabDocumentos(pid){
+  const docs=await api('/api/pacientes/'+pid+'/documentos');
+  el('tabBody').innerHTML=`
+   <div class="card">
+     <h2>Documentos arquivados</h2>
+     ${docs.length?`<table><thead><tr><th>Arquivo</th><th>Categoria</th><th>Tamanho</th><th>Enviado</th><th></th></tr></thead>
+       <tbody>${docs.map(d=>`<tr><td>${esc(d.nome_original)}</td><td><span class="badge b-neutro">${esc(d.categoria)}</span></td>
+         <td class="muted">${((d.tamanho_bytes||0)/1024).toFixed(1)} KB</td><td>${fmtDateTime(d.enviado_em)}</td>
+         <td style="text-align:right"><button class="btn ghost sm" onclick="baixarDoc('${d.id}','${esc(d.nome_original)}')">baixar</button></td></tr>`).join('')}</tbody></table>`
+       :'<p class="list-empty">Nenhum documento enviado.</p>'}
+     <div class="row" style="margin-top:14px;align-items:flex-end">
+       <div style="flex:2"><label>Arquivo (PDF, imagem, etc.)</label><input id="upFile" type="file"></div>
+       <div><label>Categoria</label><select id="upCat"><option value="exame">exame</option><option value="laudo">laudo</option><option value="documento" selected>documento</option></select></div>
+       <div style="flex:0 0 auto"><button class="btn" onclick="enviarDoc('${pid}')">Enviar</button></div>
+     </div>
+     <span id="upMsg" class="muted"></span>
+   </div>`;
+}
+async function enviarDoc(pid){
+  const f=el('upFile').files[0]; const msg=el('upMsg');
+  if(!f){ msg.innerHTML='<span class="err">Selecione um arquivo.</span>'; return; }
+  const fd=new FormData(); fd.append('arquivo',f); fd.append('categoria',el('upCat').value);
+  try{ await api('/api/pacientes/'+pid+'/documentos',{method:'POST',body:fd}); render(); }
+  catch(e){ msg.innerHTML='<span class="err">'+esc(e.message)+'</span>'; }
+}
+async function baixarDoc(id,nome){
+  const r=await api('/api/documentos/'+id+'/download');
+  const blob=await r.blob(); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=nome; a.click(); URL.revokeObjectURL(url);
 }
 
-async function assinar() {
-  if (!PRESCRICAO_ID) return show('presc', 'Gere uma prescrição antes.');
-  const r = await fetch(api() + '/api/prescricoes/' + PRESCRICAO_ID + '/assinar',
-    { method: 'POST', headers: H() });
-  show('presc', await r.json());
+async function tabConsultas(pid){
+  const cs=await api('/api/pacientes/'+pid+'/consultas');
+  el('tabBody').innerHTML=`
+   <div class="card">
+     <h2>Histórico de consultas</h2>
+     ${cs.length?`<table><thead><tr><th>Data</th><th>Modalidade</th><th>CID</th><th>Status</th><th>Semáforo</th><th></th></tr></thead>
+       <tbody>${cs.map(c=>`<tr class="click" onclick="location.hash='#/consulta/${c.id}'">
+         <td>${fmtDateTime(c.iniciada_em)}</td><td>${esc(c.modalidade)}</td><td>${esc(c.cid_sugerido||'—')}</td>
+         <td><span class="badge b-neutro">${esc(c.status)}</span></td><td>${badge(c.semaforo)}</td>
+         <td style="text-align:right"><span class="muted">ver ›</span></td></tr>`).join('')}</tbody></table>`
+       :'<p class="list-empty">Nenhuma consulta ainda. Clique em “Nova consulta”.</p>'}
+   </div>`;
 }
 
-async function triagem() {
-  if (!CONSULTA_ID) return show('tele', 'Processe uma consulta antes (passo 3).');
-  const r = await fetch(api() + '/api/telemedicina/triagem', {
-    method: 'POST', headers: H(),
-    body: JSON.stringify({ paciente_id: PACIENTE, consulta_id: CONSULTA_ID,
-      queixa: document.getElementById('queixa').value }) });
-  show('tele', await r.json());
+// ===================== NOVA CONSULTA / TRANSCRIÇÃO =====================
+let CONSULTA={id:null, pid:null, prescricaoId:null};
+route(/^\/consulta\/nova\/([\w-]+)$/, async (pid)=>{
+  CONSULTA={id:null, pid, prescricaoId:null};
+  const [p, pcla]=await Promise.all([api('/api/pacientes/'+pid), api('/api/pacientes/'+pid+'/pcla')]);
+  const meds=(pcla.medicacoes_ativas||[]).map(m=>esc(m.medicamento)).join(', ')||'nenhuma';
+  const alg=(pcla.alergias||[]).map(a=>esc(a.substancia)+' ('+esc(a.gravidade)+')').join(', ')||'nenhuma';
+  el('app').innerHTML=`
+   <h1 class="page">Consulta — ${esc(p.nome)}</h1>
+   <div class="crumbs"><a href="#/pacientes">Pacientes</a> / <a href="#/paciente/${pid}">${esc(p.nome)}</a> / Nova consulta</div>
+   <div class="card"><h2>Contexto do PCLA</h2>
+     <div class="muted">Medicações ativas: <b style="color:var(--ink)">${meds}</b></div>
+     <div class="muted">Alergias: <b style="color:var(--ink)">${alg}</b></div>
+   </div>
+   <div class="card">
+     <h2>Transcrição da consulta</h2>
+     <p class="muted">Simula a escuta ativa: cole/edite a fala. (Com provider real, o áudio é transcrito em tempo real.)</p>
+     <textarea id="tx">Doutora, não uso nenhuma medicação. Estou com tosse mas não tenho febre.</textarea>
+     <div class="row" style="margin-top:6px">
+       <select id="txMod" style="flex:0 0 200px"><option value="presencial">presencial</option><option value="telemedicina">telemedicina</option></select>
+       <div></div>
+       <button class="btn" style="flex:0 0 auto" onclick="processarConsulta('${pid}')">Processar com IA</button>
+     </div>
+   </div>
+   <div id="resultado"></div>`;
+});
+
+async function processarConsulta(pid){
+  const out=el('resultado'); out.innerHTML='<div class="card">Processando…</div>';
+  try{
+    const b=await api('/api/consultas',{method:'POST',body:JSON.stringify({
+      paciente_id:pid, modalidade:el('txMod').value, texto:el('tx').value})});
+    CONSULTA.id=b.consulta_id;
+    const chips=(b.sintomas||[]).filter(s=>s.tipo==='sintoma').map(s=>`<span class="chip ${s.presente?'on':'off'}">${esc(s.termo)}${s.presente?'':' (negado)'}</span>`).join('')||'<span class="muted">nenhum sintoma extraído</span>';
+    const disc=(b.discrepancias||[]).map(d=>`<div>• ${badge(d.gravidade)} ${esc(d.descricao)}</div>`).join('')||'<span class="muted">nenhuma</span>';
+    const m=b.minuta||{};
+    out.innerHTML=`
+     <div class="card">
+       <h2>Minuta gerada pela IA ${badge(m.semaforo)} <span class="muted" style="font-weight:400">confiança ${m.confianca}</span></h2>
+       <label>Resumo (editável)</label><textarea id="mResumo" style="min-height:80px">${esc(m.resumo||'')}</textarea>
+       <div class="row"><div><label>CID sugerido</label><input id="mCid" value="${esc(m.cid_sugerido||'')}"></div>
+         <div style="flex:2"><label>Conduta</label><input id="mConduta" value="${esc(m.conduta||'')}"></div></div>
+       <label style="margin-top:10px">Sintomas (NER + NegEx)</label><div>${chips}</div>
+       <label style="margin-top:10px">Discrepâncias com o PCLA</label><div>${disc}</div>
+       <details style="margin-top:10px"><summary class="muted">Ver raciocínio (Chain-of-Thought)</summary>
+         <pre>${esc(JSON.stringify(b.cot,null,2))}</pre></details>
+       <div class="row" style="margin-top:12px">
+         <button class="btn" style="flex:0 0 auto" onclick="validarConsulta('validada','${pid}')">✓ Validar</button>
+         <button class="btn ghost" style="flex:0 0 auto" onclick="validarConsulta('ajustada','${pid}')">Salvar ajustes</button>
+         <button class="btn danger" style="flex:0 0 auto" onclick="validarConsulta('rejeitada','${pid}')">Rejeitar</button>
+         <div></div>
+       </div>
+       <span id="valMsg" class="muted"></span>
+     </div>
+
+     <div class="grid2">
+       <div class="card"><h2>Prescrição</h2>
+         <div class="row"><div style="flex:2"><label>Medicamento</label><input id="rxMed" placeholder="ex.: Dipirona"></div>
+           <div><label>Dosagem</label><input id="rxDose" placeholder="500mg"></div></div>
+         <label>Posologia</label><input id="rxPos" placeholder="ex.: 1 cp 6/6h se dor">
+         <div class="row" style="margin-top:10px">
+           <button class="btn sm" style="flex:0 0 auto" onclick="gerarPrescricao('${pid}')">Gerar e checar</button>
+           <button class="btn ghost sm" style="flex:0 0 auto" onclick="assinarPrescricao()">Assinar (ICP/hash)</button>
+         </div>
+         <div id="rxOut"></div>
+       </div>
+       <div class="card"><h2>Triagem de telemedicina</h2>
+         <p class="muted">Filtro de segurança para atendimento remoto.</p>
+         <label>Queixa</label><input id="teleQ" value="estou com dor torácica há uma hora">
+         <button class="btn sm" style="margin-top:10px" onclick="triagemTele('${pid}')">Avaliar</button>
+         <div id="teleOut"></div>
+       </div>
+     </div>`;
+  }catch(e){ out.innerHTML='<div class="card"><p class="err">'+esc(e.message)+'</p></div>'; }
 }
+
+async function validarConsulta(status, pid){
+  const msg=el('valMsg');
+  try{
+    await api('/api/consultas/'+CONSULTA.id+'/validar',{method:'POST',body:JSON.stringify({
+      status, resumo_ia:el('mResumo').value, cid_sugerido:el('mCid').value||null,
+      conduta_sugerida:el('mConduta').value||null})});
+    msg.innerHTML=' <span class="ok">Consulta '+esc(status)+'. Redirecionando ao fichário…</span>';
+    setTimeout(()=>location.hash='#/paciente/'+pid+'/consultas', 900);
+  }catch(e){ msg.innerHTML=' <span class="err">'+esc(e.message)+'</span>'; }
+}
+
+async function gerarPrescricao(pid){
+  const out=el('rxOut');
+  try{
+    const b=await api('/api/prescricoes',{method:'POST',body:JSON.stringify({
+      consulta_id:CONSULTA.id, paciente_id:pid,
+      itens:[{medicamento:el('rxMed').value, dosagem:el('rxDose').value||null, posologia:el('rxPos').value||null}]})});
+    CONSULTA.prescricaoId=b.prescricao_id;
+    const v=(b.verificacoes||[]);
+    out.innerHTML = v.length
+      ? `<label style="margin-top:12px">Verificações</label>${v.map(x=>`<div>${badge(x.gravidade)} <b>${esc(x.tipo)}</b>: ${esc(x.descricao)} <span class="muted">(${esc(x.fonte)})</span></div>`).join('')}`
+      : '<div class="banner-ok" style="margin-top:12px">Sem alertas farmacológicos.</div>';
+  }catch(e){ out.innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
+}
+async function assinarPrescricao(){
+  const out=el('rxOut');
+  if(!CONSULTA.prescricaoId){ out.innerHTML='<p class="err">Gere a prescrição primeiro.</p>'; return; }
+  try{ const b=await api('/api/prescricoes/'+CONSULTA.prescricaoId+'/assinar',{method:'POST'});
+    out.innerHTML+=`<div class="banner-ok" style="margin-top:10px">Assinada. Hash: <code>${esc(b.hash_integridade.slice(0,24))}…</code></div>`;
+  }catch(e){ out.innerHTML+='<p class="err">'+esc(e.message)+'</p>'; }
+}
+async function triagemTele(pid){
+  const out=el('teleOut');
+  try{
+    const b=await api('/api/telemedicina/triagem',{method:'POST',body:JSON.stringify({
+      paciente_id:pid, consulta_id:CONSULTA.id, queixa:el('teleQ').value})});
+    out.innerHTML = b.compativel_remoto
+      ? `<div class="banner-ok">Compatível com atendimento remoto (score ${b.score}).</div>`
+      : `<div class="banner-warn"><b>Redirecionar para presencial.</b> ${esc(b.motivo_bloqueio||'')} (score ${b.score})</div>`;
+  }catch(e){ out.innerHTML='<p class="err">'+esc(e.message)+'</p>'; }
+}
+
+// ===================== CONSULTA ARQUIVADA (detalhe) =====================
+route(/^\/consulta\/([\w-]+)$/, async (cid)=>{
+  const c=await api('/api/consultas/'+cid);
+  const chips=(c.sintomas||[]).map(s=>`<span class="chip ${s.presente?'on':'off'}">${esc(s.termo)}${s.presente?'':' (negado)'}</span>`).join('')||'<span class="muted">—</span>';
+  el('app').innerHTML=`
+   <h1 class="page">Consulta arquivada</h1>
+   <div class="crumbs"><a href="#/paciente/${c.paciente_id}/consultas">← Voltar ao histórico</a></div>
+   <div class="card">
+     <div class="row"><div><label>Data</label>${fmtDateTime(c.iniciada_em)}</div>
+       <div><label>Modalidade</label>${esc(c.modalidade)}</div>
+       <div><label>Status</label><span class="badge b-neutro">${esc(c.status)}</span></div>
+       <div><label>Semáforo</label>${badge(c.semaforo)}</div>
+       <div><label>Confiança</label>${c.confianca??'—'}</div></div>
+   </div>
+   <div class="card"><h2>Resumo (prontuário)</h2><p>${esc(c.resumo_ia||'—')}</p>
+     <div class="row"><div><label>CID</label>${esc(c.cid_sugerido||'—')}</div>
+       <div style="flex:2"><label>Conduta</label>${esc(c.conduta_sugerida||'—')}</div></div>
+   </div>
+   <div class="card"><h2>Sintomas extraídos</h2>${chips}</div>
+   <div class="card"><h2>Transcrição</h2><pre>${esc(c.transcricao||'—')}</pre></div>
+   ${c.raciocinio?`<div class="card"><h2>Raciocínio (${esc(c.raciocinio.modelo)})</h2>
+     <pre>${esc(JSON.stringify(c.raciocinio.etapas,null,2))}</pre></div>`:''}`;
+});
+
+// redireciona raiz
+if(!location.hash) location.hash = token()? '#/pacientes' : '#/login';
+if(token()) el('who').textContent='médico';
 </script>
 </body>
 </html>

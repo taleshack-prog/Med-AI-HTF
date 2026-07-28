@@ -141,18 +141,32 @@ Descomente as dependências correspondentes em `backend/requirements.txt`.
 
 ```
 Med-AI-HTF/
-├── db/                     # schema do PCLA, índices, triggers, seed
+├── db/                     # schema do PCLA, índices, triggers, seed, documentos
 ├── backend/
 │   ├── app/
 │   │   ├── pipeline/       # asr, ner(+negex), pcla, reasoning(cot+rag), prescricao, telemed
-│   │   ├── routers/        # auth, pacientes, consultas, prescricoes, telemedicina
-│   │   ├── main.py  config.py  database.py  security.py  audit.py
+│   │   ├── routers/        # auth, pacientes, consultas, prescricoes, telemedicina, documentos
+│   │   ├── main.py  config.py  database.py  security.py  audit.py  migrations.py
 │   └── tests/              # unit + smoke
-├── frontend/               # demo HTML/JS
+├── frontend/               # app multitela (SPA em JS puro, sem build)
 ├── scripts/bootstrap.py    # senha demo
 ├── docs/                   # ARQUITETURA, CORRECOES, ROADMAP
 └── docker-compose.yml
 ```
+
+## Telas do app (o "consultório no browser")
+
+- **Login** — autenticação do médico.
+- **Pacientes** — lista com busca (nome/CPF, sem acento) e cadastro de novo paciente.
+- **Fichário do paciente** — abas de Visão geral (alergias, comorbidades, alertas),
+  Medicações contínuas, Exames/laudos, Documentos (upload/download) e Histórico
+  de consultas. Banner de alertas de risco no topo.
+- **Consulta / Transcrição** — transcrição → processamento pela IA (sintomas com
+  NegEx, discrepâncias, minuta com semáforo e CoT), prescrição com checagem
+  farmacológica + assinatura, e triagem de telemedicina — tudo com validação do
+  médico.
+- **Consulta arquivada** — visão somente-leitura da transcrição, minuta, sintomas
+  e raciocínio.
 
 ## Documentação
 

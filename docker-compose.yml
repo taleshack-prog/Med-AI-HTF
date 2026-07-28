@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: medai
       POSTGRES_DB: medai
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       # Os scripts em /docker-entrypoint-initdb.d rodam em ordem alfabética
@@ -14,6 +14,7 @@ services:
       - ./db/00_extensions.sql:/docker-entrypoint-initdb.d/00_extensions.sql:ro
       - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./db/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./db/03_documentos.sql:/docker-entrypoint-initdb.d/03_documentos.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U medai -d medai"]
       interval: 5s
@@ -37,6 +38,7 @@ services:
     volumes:
       - ./backend/app:/app/app:ro
       - ./scripts:/app/scripts:ro
+      - uploads:/app/uploads
     # Define a senha do médico demo e sobe a API.
     command: >
       sh -c "python scripts/bootstrap.py || true &&
@@ -54,3 +56,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:
